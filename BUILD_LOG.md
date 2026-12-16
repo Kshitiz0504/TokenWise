@@ -1,0 +1,11 @@
+## Day 1 — 2026-12-16
+
+**Hours worked:** [5hrs]
+
+**Shipped today:** Initialized the MERN application with TypeScript, configured React using Vite and Tailwind CSS, established an Express backend, connected MongoDB Atlas, and implemented a responsive landing page using reusable components. Configured application routing, created a public GitHub repository, and pushed incremental development changes. Successfully completed frontend linting and production build verification.
+
+**Learned:** Explored TypeScript module resolution in Node.js, Tailwind CSS v4 integration, MongoDB Atlas connection configuration, environment variable management, Git file exclusion, and modular frontend architecture.
+
+**Stuck on:** Encountered a TypeScript syntax error during backend initialization and MongoDB connection string parsing and DNS resolution errors. Resolved these by correcting the server code and configuring the actual Atlas cluster hostname. Also encountered a Lucide React icon import error, which was resolved by replacing the unavailable icon.
+
+**Tomorrow:** Research official LLM pricing across six providers, create a structured model pricing catalog, implement the multi-workload configuration form with validation and local storage persistence, and begin developing the deterministic cost calculation engine.
