@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
 
 import {
@@ -8,11 +8,15 @@ import {
   CheckCircle2,
   AlertCircle,
   Sparkles,
+  Calculator,
+  Loader2,
 } from "lucide-react";
 
 import { useModels } from "../hooks/useModels";
+import { useOptimization } from "../hooks/useOptimization";
 
 import WorkloadForm from "../components/optimizer/WorkloadForm";
+import BaselineResults from "../components/optimizer/BaselineResults";
 
 import type {
   OptimizationRequest,
@@ -21,23 +25,35 @@ import type {
 export default function Optimizer() {
   const {
     models,
-    loading,
-    error,
+    loading: modelsLoading,
+    error: modelsError,
     pricingVersion,
     retry,
   } = useModels();
 
-  const [submittedData, setSubmittedData] =
-    useState<OptimizationRequest | null>(null);
+  const {
+    result,
+    loading: calculationLoading,
+    error: calculationError,
+    calculateBaseline,
+    clearResults,
+  } = useOptimization();
 
   function handleAnalyze(data: OptimizationRequest) {
-    setSubmittedData(data);
-
-    console.log(
-      "Validated optimization request:",
-      data
-    );
+    void calculateBaseline(data);
   }
+
+  // Scroll to the results after successful calculation.
+  useEffect(() => {
+    if (result) {
+      document
+        .getElementById("baseline-results")
+        ?.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
+    }
+  }, [result]);
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -88,7 +104,7 @@ export default function Optimizer() {
             maintaining your quality requirements.
           </p>
 
-          {!loading && !error && (
+          {!modelsLoading && !modelsError && (
             <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-slate-500">
               <CheckCircle2
                 size={16}
@@ -114,13 +130,16 @@ export default function Optimizer() {
           )}
         </div>
 
-        {/* Loading */}
-        {loading && (
+        {/* Model loading */}
+        {modelsLoading && (
           <div
             role="status"
             className="rounded-2xl border border-slate-200 bg-white p-12 text-center"
           >
-            <div className="mx-auto mb-4 h-9 w-9 animate-spin rounded-full border-4 border-teal-600 border-t-transparent" />
+            <Loader2
+              size={36}
+              className="mx-auto mb-4 animate-spin text-teal-600"
+            />
 
             <p className="text-slate-600">
               Loading available AI models...
@@ -128,18 +147,19 @@ export default function Optimizer() {
           </div>
         )}
 
-        {/* Error handling */}
-        {!loading && error && (
+        {/* Model API error */}
+        {!modelsLoading && modelsError && (
           <div
             role="alert"
             className="rounded-2xl border border-red-200 bg-red-50 p-6"
           >
             <div className="flex items-center gap-3 text-red-700">
               <AlertCircle size={20} />
-              {error}
+              {modelsError}
             </div>
 
             <button
+              type="button"
               onClick={retry}
               className="mt-4 rounded-lg bg-red-700 px-4 py-2 text-sm font-medium text-white"
             >
@@ -149,41 +169,107 @@ export default function Optimizer() {
         )}
 
         {/* Main workload form */}
-        {!loading && !error && (
+        {!modelsLoading && !modelsError && (
           <>
             <WorkloadForm
               models={models}
               onSubmit={handleAnalyze}
             />
 
-            {/* Temporary submission verification */}
-            {submittedData && (
+            {/* Calculation loading state */}
+            {calculationLoading && (
               <section
                 role="status"
-                className="mt-8 rounded-2xl border border-teal-200 bg-teal-50 p-6"
+                className="mt-8 rounded-2xl border border-teal-200 bg-white p-10 text-center"
               >
-                <div className="flex items-center gap-3 text-teal-800">
-                  <CheckCircle2 size={24} />
+                <div className="relative mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-teal-50">
+                  <Calculator
+                    size={28}
+                    className="text-teal-700"
+                  />
 
-                  <h2 className="font-semibold">
-                    Workload validation successful
-                  </h2>
+                  <Loader2
+                    size={64}
+                    className="absolute inset-0 animate-spin text-teal-500"
+                  />
                 </div>
 
-                <p className="mt-2 text-sm text-teal-700">
-                  {submittedData.workloads.length} workload(s)
-                  validated successfully.
-                </p>
+                <h2 className="text-lg font-semibold text-slate-900">
+                  Analyzing your AI expenditure
+                </h2>
 
-                <p className="mt-2 text-xs text-teal-700">
-                  Cost calculation engine integration
-                  is currently under development.
+                <p className="mt-2 text-sm text-slate-500">
+                  Resolving model pricing and calculating
+                  your monthly and annual costs.
                 </p>
-
-                <pre className="mt-4 max-h-80 overflow-auto rounded-xl bg-slate-900 p-4 text-xs text-slate-100">
-                  {JSON.stringify(submittedData, null, 2)}
-                </pre>
               </section>
+            )}
+
+            {/* Calculation error */}
+            {calculationError && !calculationLoading && (
+              <section
+                role="alert"
+                className="mt-8 rounded-2xl border border-red-200 bg-red-50 p-6"
+              >
+                <div className="flex items-start gap-3">
+                  <AlertCircle
+                    size={22}
+                    className="mt-0.5 shrink-0 text-red-600"
+                  />
+
+                  <div>
+                    <h2 className="font-semibold text-red-800">
+                      Unable to calculate costs
+                    </h2>
+
+                    <p className="mt-2 text-sm text-red-700">
+                      {calculationError}
+                    </p>
+
+                    <p className="mt-2 text-xs text-red-600">
+                      Review your workload configuration
+                      and submit it again.
+                    </p>
+
+                    <button
+                      type="button"
+                      onClick={clearResults}
+                      className="mt-4 rounded-lg border border-red-300 bg-white px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-100"
+                    >
+                      Dismiss
+                    </button>
+                  </div>
+                </div>
+              </section>
+            )}
+
+            {/* Actual calculation results */}
+            {result && !calculationLoading && (
+              <div className="mt-8">
+
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-teal-200 bg-teal-50 p-4">
+                  <div className="flex items-center gap-2 text-sm font-medium text-teal-800">
+                    <CheckCircle2 size={20} />
+                    Cost analysis completed successfully
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={clearResults}
+                    className="rounded-lg border border-teal-200 bg-white px-3 py-2 text-xs font-medium text-teal-700 hover:bg-teal-100"
+                  >
+                    Clear results
+                  </button>
+                </div>
+
+                <p className="mt-3 text-xs text-slate-500">
+                  Results reflect the last submitted workload
+                  configuration. Submit again after making changes.
+                </p>
+
+                <BaselineResults result={result} />
+
+              </div>
             )}
           </>
         )}
