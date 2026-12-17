@@ -3,6 +3,7 @@ import cors from "cors";
 import dotenv from "dotenv";
 import { connectDB } from "./config/db.js";
 import modelRoutes from "./routes/model.routes.js";
+import optimizationRoutes from "./routes/optimization.routes.js";
 
 dotenv.config();
 
@@ -36,6 +37,8 @@ app.get("/api/health", (req, res) => {
 
 
 app.use("/api/models", modelRoutes);
+
+app.use("/api/optimize", optimizationRoutes);
 
 // Start server
 const startServer = async () => {
