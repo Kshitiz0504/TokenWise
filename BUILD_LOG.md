@@ -9,3 +9,16 @@
 **Stuck on:** Encountered a TypeScript syntax error during backend initialization and MongoDB connection string parsing and DNS resolution errors. Resolved these by correcting the server code and configuring the actual Atlas cluster hostname. Also encountered a Lucide React icon import error, which was resolved by replacing the unavailable icon.
 
 **Tomorrow:** Research official LLM pricing across six providers, create a structured model pricing catalog, implement the multi-workload configuration form with validation and local storage persistence, and begin developing the deterministic cost calculation engine.
+
+
+
+## Day 2 — 2026-12-17
+
+**Hours worked:** [7 hrs]
+**Shipped today:** Researched official LLM pricing across six providers and created a structured pricing catalog containing 21 models. Implemented model catalog APIs, a multi-workload configuration form, LocalStorage persistence, frontend and backend validation, context-aware pricing resolution, and a deterministic baseline cost calculation engine. Added 13 automated tests and integrated the backend calculation API with an interactive frontend dashboard displaying monthly and annual expenditure, token consumption, and individual workload costs.
+
+**Learned:** Developed a better understanding of LLM token pricing, context-dependent pricing, structured TypeScript interfaces, Zod validation, deterministic cost calculations, custom React hooks, request cancellation, and automated testing using Vitest.
+
+**Stuck on:** Encountered duplicate test discovery because Vitest attempted to execute compiled JavaScript test files inside the dist directory. Resolved the issue by configuring Vitest to execute only source TypeScript tests. Also handled differences in provider pricing structures and missing or unsupported pricing information.
+
+**Tomorrow:** Research task-specific model quality tiers, implement model eligibility and downgrade recommendations, develop caching, batching, routing and committed capacity calculations, prevent double-counting of savings, and begin AI-powered natural language workload intake.
