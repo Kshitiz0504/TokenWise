@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
 import { connectDB } from "./config/db.js";
+import modelRoutes from "./routes/model.routes.js";
 
 dotenv.config();
 
@@ -32,6 +33,9 @@ app.get("/api/health", (req, res) => {
         status: "healthy",
     });
 });
+
+
+app.use("/api/models", modelRoutes);
 
 // Start server
 const startServer = async () => {
