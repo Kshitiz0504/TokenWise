@@ -71,3 +71,59 @@ The pricing catalog currently contains general model tiers.
 Task-specific tier assignments and their supporting
 evidence will be completed before enabling model
 recommendations.
+
+
+## Recommendation Eligibility Implementation
+
+The recommendation engine applies the following
+constraints before ranking alternative models:
+
+1. Task-specific quality eligibility.
+2. Combined input and output context requirements.
+3. Maximum output token requirements.
+4. Availability of applicable pricing.
+5. Positive estimated cost savings.
+
+Models with missing task-specific tiers or unknown
+token limits are excluded from automatic recommendations.
+
+## Recommendation Ranking
+
+Compatible alternatives are evaluated using the
+existing deterministic baseline cost calculator.
+
+The engine calculates monthly savings, annual savings
+and percentage savings for each alternative.
+
+Only alternatives offering positive estimated savings
+are retained.
+
+Recommendations are ranked by monthly savings, with
+model identifiers used for deterministic tie-breaking.
+
+A maximum of three alternatives is returned.
+
+## Engineering Decisions
+
+- Missing quality evidence is handled conservatively.
+- Unknown model limits prevent automatic recommendations.
+- Unsupported alternative pricing is skipped safely.
+- Unexpected programming errors are not suppressed.
+- Pricing calculations are reused instead of duplicated.
+- Quality and pricing calculations remain deterministic.
+
+## Current Limitations
+
+The recommendation infrastructure is implemented
+and tested using synthetic model quality fixtures.
+
+Task-specific classifications for actual catalog models
+still require supporting evidence.
+
+Quality tiers do not guarantee equivalent performance
+on individual production workloads.
+
+Provider-specific context definitions must be verified.
+
+Recommendations should be evaluated on representative
+inputs before switching production models.
