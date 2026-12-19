@@ -16,15 +16,18 @@ import type {
 } from "../types/workload.types";
 
 import type {
-  BaselineSummary,
-  OptimizationErrorResponse,
-} from "../types/cost.types";
+  OptimizationSummary,
+  OptimizationOptions,
+  OptimizationApiError,
+} from "../types/optimization.types";
 
 export function useOptimization() {
-  const [result, setResult] =
-    useState<BaselineSummary | null>(null);
 
-  const [loading, setLoading] = useState(false);
+  const [result, setResult] =
+    useState<OptimizationSummary | null>(null);
+
+  const [loading, setLoading] =
+    useState(false);
 
   const [error, setError] =
     useState<string | null>(null);
@@ -32,16 +35,19 @@ export function useOptimization() {
   const controllerRef =
     useRef<AbortController | null>(null);
 
+  // Cancel pending requests when unmounting.
   useEffect(() => {
     return () => {
       controllerRef.current?.abort();
     };
   }, []);
 
-  async function calculateBaseline(
-    payload: OptimizationRequest
-  ) {
-    // Cancel any previous request.
+  async function calculateOptimization(
+    payload: OptimizationRequest,
+    options: OptimizationOptions = {}
+  ): Promise<void> {
+
+    // Cancel any previous optimization request.
     controllerRef.current?.abort();
 
     const controller = new AbortController();
@@ -53,9 +59,11 @@ export function useOptimization() {
     setResult(null);
 
     try {
+
       const response =
-        await optimizationService.calculateBaseline(
+        await optimizationService.calculateOptimization(
           payload,
+          options,
           controller.signal
         );
 
@@ -63,7 +71,8 @@ export function useOptimization() {
         setResult(response.data);
       }
 
-    } catch (err) {
+    } catch (err: unknown) {
+
       if (
         controller.signal.aborted ||
         axios.isCancel(err)
@@ -72,28 +81,64 @@ export function useOptimization() {
       }
 
       if (
-        axios.isAxiosError<OptimizationErrorResponse>(
+        axios.isAxiosError<OptimizationApiError>(
           err
         )
       ) {
+
+        if (err.code === "ECONNABORTED") {
+          setError(
+            "The request timed out. Please try again."
+          );
+
+          return;
+        }
+
+        if (!err.response) {
+          setError(
+            "Unable to connect to the optimization server. Please check your connection and try again."
+          );
+
+          return;
+        }
+
+        const apiError = err.response.data;
+
+        const validationErrors =
+          apiError?.errors
+            ?.map(
+              (issue) =>
+                `${issue.field}: ${issue.message}`
+            )
+            .join("; ");
+
         setError(
-          err.response?.data?.message ||
-          "Unable to calculate costs. Please try again."
+          validationErrors ||
+          apiError?.message ||
+          "Unable to optimize costs. Please try again."
         );
+
       } else {
+
         setError(
           "An unexpected error occurred."
         );
       }
 
     } finally {
-      if (!controller.signal.aborted) {
+
+      if (
+        !controller.signal.aborted &&
+        controllerRef.current === controller
+      ) {
         setLoading(false);
+        controllerRef.current = null;
       }
     }
   }
 
   function clearResults() {
+
     controllerRef.current?.abort();
     controllerRef.current = null;
 
@@ -106,7 +151,7 @@ export function useOptimization() {
     result,
     loading,
     error,
-    calculateBaseline,
+    calculateOptimization,
     clearResults,
   };
 }

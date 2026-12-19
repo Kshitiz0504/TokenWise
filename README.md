@@ -75,6 +75,41 @@ npm run dev
 
 Day 1: Established the MERN architecture, configured database connectivity, implemented the landing page and application routing, and successfully verified frontend linting and production builds.
 
+## Development Progress
+
+| Milestone | Status |
+|---|---|
+| Project setup and responsive landing page | Completed |
+| Multi-provider model pricing catalog | Implemented |
+| Multi-workload manual intake | Completed |
+| Local workload persistence | Completed |
+| Baseline cost calculation | Completed |
+| Task-specific model recommendations | Implemented |
+| Caching optimization | Implemented |
+| Batch processing optimization | Implemented |
+| Intelligent model routing | Implemented |
+| Committed-capacity estimation | Implemented |
+| Combined optimization engine | Completed |
+| Interactive results dashboard | Completed |
+| Automated testing — 156 tests | Passed |
+| Provider metadata verification | In progress |
+| AI-powered workload intake | Pending |
+| Report persistence | Pending |
+| Email report delivery | Pending |
+| Public shareable reports | Pending |
+| API security and AI budget controls | Pending |
+| CI/CD and production deployment | Pending |
+
+### Optimization Strategy
+
+TokenWise evaluates model replacement, caching, batch processing, workload routing, and hypothetical committed-capacity discounts.
+
+The engine compares compatible strategies and selects the lowest estimated cost while respecting configured quality and token requirements.
+
+Savings are calculated deterministically, with safeguards against double-counting overlapping optimization techniques.
+
+All estimates are subject to pricing accuracy, provider eligibility constraints, and real-world workload performance.
+
 
 ## Current Implementation Status
 

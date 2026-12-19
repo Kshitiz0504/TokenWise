@@ -210,3 +210,74 @@ Backend type checking and compilation also passed.
 - Successful recommendations between real catalog models
 - AI structured output validation
 - Invalid AI response handling
+
+
+## Day 4 — Optimization Engine and Integration Testing
+
+### Automated Test Summary
+
+| Test Suite | Tests |
+|---|---:|
+| Baseline Calculator | 13 |
+| Model Eligibility | 10 |
+| Model Compatibility | 10 |
+| Model Comparison | 12 |
+| Recommendation Engine | 8 |
+| Catalog Recommendation | 11 |
+| Cache Optimizer | 16 |
+| Batch Optimizer | 18 |
+| Routing Optimizer | 20 |
+| Commitment Optimizer | 12 |
+| Optimization Engine | 26 |
+| **Total** | **156** |
+
+### Test Coverage
+
+- Task-specific model quality eligibility.
+- Model context-window and output-token compatibility.
+- Alternative model cost calculations.
+- Implicit and explicit cache pricing.
+- Cache eligibility and estimated cache-hit rates.
+- Batch request allocation and completion-window constraints.
+- Partial workload routing.
+- Hypothetical committed-capacity discounts.
+- Combined optimization strategy evaluation.
+- Prevention of duplicate savings.
+- Request allocation conservation.
+- Savings breakdown reconciliation.
+- Monthly and annual cost calculations.
+- Multi-workload aggregation.
+- Savings-based call-to-action selection.
+
+### Prevention of Double Counting
+
+The combined optimization engine separates standard and batch requests before calculating caching savings. Caching is applied only to the non-batch request group.
+
+Committed-capacity discounts are evaluated as an independent strategy rather than automatically stacked with caching and batch discounts.
+
+Automated tests verify that the sum of the individual savings components matches the difference between the original and optimized monthly costs.
+
+### Execution Results
+
+Verified on: 2026-12-19
+
+- Test files: 11 passed
+- Tests: 156 passed
+- Execution time: 6.62 seconds
+- Backend TypeScript check: Passed
+- Backend production build: Passed
+- Frontend TypeScript check: Passed
+- Frontend ESLint: Passed
+- Frontend production build: Passed
+
+### Remaining Testing
+
+- AI-generated workload schema validation.
+- Report persistence and retrieval.
+- Email capture and delivery.
+- Public report privacy.
+- API rate limiting.
+- Daily AI spending limits.
+- Deployment and Lighthouse performance.
+
+Provider-specific cache and batch eligibility metadata still requires verification. Passing calculation tests does not independently establish the accuracy of external pricing or model-quality assumptions.

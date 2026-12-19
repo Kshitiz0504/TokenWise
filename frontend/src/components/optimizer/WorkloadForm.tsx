@@ -8,6 +8,7 @@ import {
   RotateCcw,
   ShieldCheck,
   AlertCircle,
+  Loader2,
 } from "lucide-react";
 
 import WorkloadCard from "./WorkloadCard";
@@ -33,11 +34,13 @@ import type {
 interface WorkloadFormProps {
   models: LLMModel[];
   onSubmit: (data: OptimizationRequest) => void;
+  loading?: boolean;
 }
 
 export default function WorkloadForm({
   models,
   onSubmit,
+  loading = false,
 }: WorkloadFormProps) {
   const {
     workloads,
@@ -59,23 +62,25 @@ export default function WorkloadForm({
   );
 
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
+  e.preventDefault();
 
-    setSubmitted(true);
+  if (loading) return;
 
-    if (!validation.isValid) {
-      return;
-    }
+  setSubmitted(true);
 
-    checkStorage();
-
-    onSubmit({
-      workloads: workloads.map((workload) => ({
-        ...workload,
-        name: workload.name.trim(),
-      })),
-    });
+  if (!validation.isValid) {
+    return;
   }
+
+  checkStorage();
+
+  onSubmit({
+    workloads: workloads.map((workload) => ({
+      ...workload,
+      name: workload.name.trim(),
+    })),
+  });
+}
 
   function handleReset() {
     const confirmed = window.confirm(
@@ -172,13 +177,25 @@ export default function WorkloadForm({
       )}
 
       {/* Submission */}
+
       <button
         type="submit"
-        className="flex w-full items-center justify-center gap-3 rounded-xl bg-teal-700 px-6 py-4 font-semibold text-white shadow-sm transition hover:bg-teal-800"
+        disabled={loading}
+        className="flex w-full items-center justify-center gap-3 rounded-xl bg-teal-700 px-6 py-4 font-semibold text-white shadow-sm transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-60"
       >
-        Analyze &amp; optimize costs
-        <ArrowRight size={20} />
+        {loading ? (
+          <>
+            <Loader2 size={20} className="animate-spin" />
+            Analyzing your workloads...
+          </>
+        ) : (
+          <>
+            Analyze &amp; optimize costs
+            <ArrowRight size={20} />
+          </>
+        )}
       </button>
+
 
       <div className="flex items-center justify-center gap-2 text-center text-xs text-slate-500">
         <ShieldCheck

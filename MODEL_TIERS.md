@@ -127,3 +127,43 @@ Provider-specific context definitions must be verified.
 
 Recommendations should be evaluated on representative
 inputs before switching production models.
+
+
+## Task-Specific Quality Profiles
+
+Updated: 2026-12-19
+
+The recommendation engine uses task-specific quality profiles instead of relying exclusively on a model's general market positioning.
+
+The supported task categories are:
+
+- Chat
+- Classification and extraction
+- Summarization
+- Code generation
+- Retrieval-augmented generation
+- Agentic and multi-step workflows
+
+### Quality Eligibility
+
+| User Requirement | Eligible Quality Tiers |
+|---|---|
+| Must stay frontier | Frontier |
+| Good enough is fine | Frontier, Mid |
+| Cheapest that works | Frontier, Mid, Small |
+
+### Compatibility Constraints
+
+A candidate model must satisfy the configured task-quality requirement, context-window requirement, maximum output-token requirement, and applicable pricing constraints.
+
+Models with missing task-quality information or unknown token limits are conservatively excluded from automatic recommendations.
+
+### Evidence and Limitations
+
+Quality profiles include source URLs, evidence descriptions, review dates, and documented limitations.
+
+Some task-specific classifications are provisional engineering judgments rather than independently validated benchmark conclusions. These classifications should not be interpreted as guarantees of equivalent model performance.
+
+Representative workload evaluation is recommended before migrating production traffic.
+
+Provider-specific caching requirements, batch completion windows, and certain model limits require additional verification before all optimization techniques can be enabled reliably.

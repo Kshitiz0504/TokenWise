@@ -1,4 +1,6 @@
 
+import { getModelQuality } from "./modelQualityCatalog.js";
+
 import type {
   LLMModel,
   CachePricing,
@@ -122,18 +124,36 @@ type ModelInput = Omit<
     >
   >;
 
+
 function createModel(model: ModelInput): LLMModel {
+  const quality = getModelQuality(model.id);
+
   return {
     apiModelId: null,
-    contextWindow: null,
-    maxOutputTokens: null,
     contextPricingRules: [],
-    taskTiers: {},
+
     ...model,
+
+    contextWindow:
+      quality?.contextWindow ??
+      model.contextWindow ??
+      null,
+
+    maxOutputTokens:
+      quality?.maxOutputTokens ??
+      model.maxOutputTokens ??
+      null,
+
+    taskTiers: {
+      ...model.taskTiers,
+      ...quality?.taskTiers,
+    },
+
     sourceUrl: SOURCES[model.provider],
     lastVerified: PRICING_VERSION,
   };
 }
+
 
 export const modelCatalog: LLMModel[] = [
 
